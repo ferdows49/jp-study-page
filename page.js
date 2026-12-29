@@ -6,7 +6,7 @@
 (function(){
 "use strict";
 const g=f=>{try{return f()}catch(e){return undefined}};
-const TITLE=g(()=>window.eval('TITLE'))||'জাপানি',MINUTES=+g(()=>window.eval('MINUTES'))||0,KANJI=g(()=>window.eval('KANJI'))||[],LISTEN=g(()=>window.eval('LISTEN'))||[],EXAM=g(()=>window.eval('EXAM'))||[],WORDS=g(()=>window.eval('WORDS'))||[],DAY=g(()=>window.eval('DAY'))||null,STEP=g(()=>window.eval('STEP'))||'',LOG=g(()=>window.eval('LOG'))||'';
+const TITLE=g(()=>window.eval('TITLE'))||'জাপানি',MINUTES=/^(পরীক্ষা|mock)?$/.test(g(()=>window.eval('STEP'))||'')?+g(()=>window.eval('MINUTES'))||0:0,KANJI=g(()=>window.eval('KANJI'))||[],LISTEN=g(()=>window.eval('LISTEN'))||[],EXAM=g(()=>window.eval('EXAM'))||[],WORDS=g(()=>window.eval('WORDS'))||[],DAY=g(()=>window.eval('DAY'))||null,STEP=g(()=>window.eval('STEP'))||'',LOG=g(()=>window.eval('LOG'))||'';
 document.title=TITLE;
 const add=(t,a)=>{const e=document.createElement(t);Object.assign(e,a);document.head.appendChild(e);return e};
 add('link',{rel:'stylesheet',href:'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css'});
@@ -27,7 +27,7 @@ let sc='';$('Q').innerHTML=EXAM.map((z,i)=>{const h=z.s!=sc?`<h3>${sc=z.s}</h3>`
 const A={},ky=z=>z.t=='order'?z.w[z.star-1]:z.a;let end=false;
 function mark(k,z,o){k.querySelectorAll('.o').forEach(x=>{const t=x.textContent;x.classList.remove('p');if(t==ky(z))x.classList.add('y');else if(t==o)x.classList.add('n')});k.querySelector('.w').hidden=false}
 document.body.addEventListener('click',e=>{const k=e.target.closest('[data-l],[data-q]');if(!k||end)return;const L=k.dataset.l,z=L!=null?LISTEN[L]:EXAM[k.dataset.q],id=L!=null?'L'+L:'Q'+k.dataset.q;if(e.target.closest('.pl'))return say(z);const b=e.target.closest('.o');if(!b)return;if(MINUTES){k.querySelectorAll('.o').forEach(x=>x.classList.remove('p'));b.classList.add('p');A[id]=b.textContent}else if(!A[id]){A[id]=b.textContent;mark(k,z,A[id])}});
-const nz=t=>String(t||'').normalize('NFKC').replace(/[\s。、．，.,!?！？「」『』・~〜～()（）]/g,'').toLowerCase(),hi=t=>nz(t).replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)),same=(x,z)=>[z.a,...(z.alt||[])].some(v=>hi(v)==hi(x));
+const nz=t=>String(t||'').normalize('NFKC').replace(/[\s。、．，.,!?！？「」『』・~〜～()（）]/g,'').toLowerCase(),hi=t=>nz(t).replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)),nn=t=>t.replace(/ん([あいうえお])/g,(m,c)=>'ん'+'なにぬねの'['あいうえお'.indexOf(c)]),same=(x,z)=>[z.a,...(z.alt||[])].some(v=>hi(v)==hi(x)||hi(v)==nn(hi(x)));
 const RS=[],ST=['পরীক্ষা','শব্দ','grammar','অনুশীলন','বই','kanji','শোনা'],SID=Date.now().toString(36)+Math.random().toString(36).slice(2,8);let sent=false;
 if(DAY)$('Q').insertAdjacentHTML('beforeend',`<div class="k"><h3 style="margin-top:0">আজ যা হয়েছে</h3>${ST.map(x=>`<label style="display:block"><input type="checkbox" value="${x}" ${(DAY.done||[]).includes(x)?'checked':''}> ${x}</label>`).join('')}<p>বাকি, আর কাল কোথা থেকে<input type="text" id="dn" value="${E(DAY.note||'').replace(/"/g,'&quot;')}"></p></div>`);
 if(LISTEN.length+EXAM.length||DAY)$('R').innerHTML='<button id="go">জমা দাও</button><div id="rs" hidden><p><b id="so"></b></p><p id="st" class="l"></p><button id="re" hidden>আবার পাঠাও</button> <button id="cp" hidden>লেখাটা কপি করো</button><textarea id="ou" readonly hidden></textarea></div>';
