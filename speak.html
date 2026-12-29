@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>বলার অনুশীলন</title></head><body>
+<script>
+/* The question data comes in the address after "#", which the browser never sends to this server. */
+var TITLE='বলার অনুশীলন',STEP='বলা',LOG='',MINUTES=0,WORDS=[],KANJI=[],LISTEN=[],EXAM=[],GRAMMAR=null,DAY=null,SPEAK=[];
+try{(function(){var h=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/'),d=JSON.parse(decodeURIComponent(escape(atob(h)))),t=function(x){return String(x==null?'':x).slice(0,400)};
+TITLE=t(d.t);if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(d.l))LOG=d.l;
+SPEAK=d.s.slice(0,20).map(function(z){return{q:t(z.q),say:t(z.say),a:t(z.a),kj:t(z.kj),why:t(z.why),k:t(z.k),alt:(z.alt||[]).slice(0,8).map(t)}})})()}catch(e){}
+</script>
+<script src="page.js"></script>
+</body></html>
