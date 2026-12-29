@@ -37,7 +37,7 @@ function show(){const by={};RS.filter(x=>!x.hid).forEach(x=>{(by[x.s]=by[x.s]||[
 async function send(){show();$('re').hidden=true;const body={v:2,id:SID,step:STEP,pct:DAY?null:score(),lines:lines()};if(DAY){body.done=[...document.querySelectorAll('#Q input[type=checkbox]:checked')].map(x=>x.value);body.note=$('dn').value}
 const bad=t=>{$('st').textContent=t;$('re').hidden=!LOG;$('cp').hidden=false;$('ou').value=`ফল · ${TITLE} · ${$('so').textContent}\n`+(DAY?body.done.join(', ')+' | '+body.note:body.lines.map(l=>l.join(' | ')).join('\n'))};
 if(!LOG)return bad('Sheet-এর ঠিকানা এই পাতায় নেই, তাই কিছু লেখা হয়নি।');$('st').textContent='Sheet-এ লেখা হচ্ছে…';
-try{const r=await fetch(LOG,{method:'POST',body:JSON.stringify(body)}),j=await r.json();if(!j.ok)throw Error(j.error);sent=true;$('cp').hidden=true;$('st').textContent=`Sheet-এ লেখা হয়েছে। নতুন লাইন ${j.added}টা${j.same?`, আজ আগেই ছিল ${j.same}টা`:''}।`}catch(e){bad('Sheet-এ লেখা হয়নি। ইন্টারনেট দেখে "আবার পাঠাও" চাপো।')}}
+try{const r=await fetch(LOG,{method:'POST',body:JSON.stringify(body)}),j=await r.json();if(!j.ok)throw Error(j.error);sent=true;try{localStorage.removeItem(DK)}catch(e){}$('cp').hidden=true;$('st').textContent=`Sheet-এ লেখা হয়েছে। নতুন লাইন ${j.added}টা${j.same?` (একই জিনিসের ${j.same}টা প্রশ্ন এক লাইনে মেলানো)`:''}।`}catch(e){bad('Sheet-এ লেখা হয়নি। ইন্টারনেট দেখে "আবার পাঠাও" চাপো।')}}
 if($('go'))$('go').onclick=()=>{if(end)return;end=true;$('go').hidden=true;$('rs').hidden=false;
 document.querySelectorAll('[data-l]').forEach((k,i)=>{const z=LISTEN[i],v=A['L'+i];mark(k,z,v);RS.push({s:'শোনা',ok:v==z.a})});
 document.querySelectorAll('[data-q]').forEach((k,i)=>{const z=EXAM[i],o={s:z.s||'প্রশ্ন',k:z.k,w:z.t=='write'};RS.push(o);if(!o.w){o.me=A['Q'+i]||'ফাঁকা';o.ok=A['Q'+i]==ky(z);mark(k,z,A['Q'+i]);return}
@@ -49,7 +49,15 @@ next()};
 function next(){const n=RS.filter(x=>x.ok===null).length;if(n){show();$('so').textContent='';$('st').textContent=`${n}টা উত্তর তোমার দেখার বাকি। উপরে "ঠিক" বা "ভুল" চাপো, তারপর নিজেই Sheet-এ যাবে।`;const f=[...document.querySelectorAll('[data-q]')][RS.filter(x=>!x.hid).slice(LISTEN.length).findIndex(x=>x.ok===null)];if(f)f.scrollIntoView({block:'center'});return}send();$('R').scrollIntoView()}
 if($('re'))$('re').onclick=send;
 if($('cp'))$('cp').onclick=()=>{$('ou').hidden=false;$('ou').select();document.execCommand('copy');$('cp').textContent='কপি হয়েছে'};
-if(MINUTES){let s=MINUTES*60;setInterval(()=>{if(end)return;s--;const a=Math.abs(s);$('tm').textContent=(s<0?'+':'')+(a/60|0)+':'+String(a%60).padStart(2,'0')},1000)}
+let left=MINUTES*60;if(MINUTES){setInterval(()=>{if(end)return;const s=--left;if(s%5==0)keep();const a=Math.abs(s);$('tm').textContent=(s<0?'+':'')+(a/60|0)+':'+String(a%60).padStart(2,'0')},1000)}
 
+/* draft: answers survive when the page is resized, reopened or reloaded (same browser, 12 hours) */
+const DK='jp:'+(()=>{let h=5381;for(const c of TITLE+JSON.stringify([EXAM,LISTEN]))h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)})();
+function keep(){if(sent)return;try{localStorage.setItem(DK,JSON.stringify({t:Date.now(),left,A,x:[...document.querySelectorAll('#Q [data-q] input')].map(i=>i.value),h:$('wl')?$('wl').hidden:false}))}catch(e){}}
+try{Object.keys(localStorage).filter(k=>k.startsWith('jp:')).forEach(k=>{let o=null;try{o=JSON.parse(localStorage[k])}catch(e){}if(!o||Date.now()-o.t>432e5)localStorage.removeItem(k)});
+const D=JSON.parse(localStorage.getItem(DK)||'null');if(D&&(Object.keys(D.A).length||D.x.some(Boolean)||D.h)){if(MINUTES)left=Math.min(left,D.left);if(D.h&&$('wr'))$('wr').click();document.querySelectorAll('#Q [data-q] input').forEach((e,i)=>e.value=D.x[i]||'');
+document.querySelectorAll('[data-l],[data-q]').forEach(k=>{const id=k.dataset.l!=null?'L'+k.dataset.l:'Q'+k.dataset.q;if(D.A[id]==null)return;A[id]=D.A[id];if(MINUTES)k.querySelectorAll('.o').forEach(x=>{if(x.textContent==A[id])x.classList.add('p')});else mark(k,k.dataset.l!=null?LISTEN[k.dataset.l]:EXAM[k.dataset.q],A[id])});
+$('tm').insertAdjacentHTML('beforebegin','<span class="l">আগের উত্তর ফিরে এসেছে</span>')}}catch(e){}
+document.body.addEventListener('click',()=>setTimeout(keep,0));document.body.addEventListener('input',keep);
 if(document.querySelector('#Q [data-q] input'))add('script',{src:'https://cdn.jsdelivr.net/npm/wanakana@5.3.1/wanakana.min.js',onload(){document.querySelectorAll('#Q [data-q] input[type=text]').forEach(i=>window.wanakana.bind(i))}});
 })();
